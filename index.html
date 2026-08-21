@@ -3,8 +3,437 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Fishtank AI</title>
-<link rel="stylesheet" href="styles.css">
+<title>Chat</title>
+<style>
+  :root {
+    /* Dark Mode (Default) */
+    --bg-primary: #212121;
+    --bg-composer: #2f2f2f;
+    --bg-hover: rgba(255,255,255,0.05);
+    --bg-dropdown: #3a3a3a;
+    --bg-msg-user: #4a4a4a;
+    --bg-attachment: rgba(255, 255, 255, 0.08);
+    --bg-attachment-icon: rgba(255, 255, 255, 0.1);
+    --bg-think-block: rgba(255,255,255,0.04);
+    --border-think-block: rgba(255,255,255,0.15);
+    --bg-dropdown-active: rgba(255, 255, 255, 0.05);
+    --bg-badge: rgba(255,255,255,0.1);
+    --bg-btn-disabled: rgba(255,255,255,0.1);
+    --color-btn-disabled: rgba(255,255,255,0.3);
+    --shadow-composer: 0 2px 8px rgba(0,0,0,0.15);
+    --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.4);
+    
+    --text-primary: #ececec;
+    --text-secondary: #b4b4b4;
+    --text-tertiary: #8e8e8e;
+    
+    --accent: #D10040;
+    --border-color: rgba(255,255,255,0.1);
+    --scrollbar-thumb: rgba(255, 255, 255, 0.15);
+    --scrollbar-thumb-hover: rgba(255, 255, 255, 0.25);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  /* Light Mode Sync */
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg-primary: #ffffff;
+      --bg-composer: #f9f9f9;
+      --bg-hover: rgba(0,0,0,0.05);
+      --bg-dropdown: #ffffff;
+      --bg-msg-user: #ececec;
+      --bg-attachment: rgba(0, 0, 0, 0.08);
+      --bg-attachment-icon: rgba(0, 0, 0, 0.1);
+      --bg-think-block: rgba(0,0,0,0.04);
+      --border-think-block: rgba(0,0,0,0.15);
+      --bg-dropdown-active: rgba(0, 0, 0, 0.05);
+      --bg-badge: rgba(0,0,0,0.1);
+      --bg-btn-disabled: rgba(0,0,0,0.05);
+      --color-btn-disabled: rgba(0,0,0,0.3);
+      --shadow-composer: 0 2px 8px rgba(0,0,0,0.05);
+      --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.1);
+
+      --text-primary: #0d0d0d;
+      --text-secondary: #5d5d5d;
+      --text-tertiary: #8e8e8e;
+
+      --border-color: rgba(0,0,0,0.1);
+      --scrollbar-thumb: rgba(0, 0, 0, 0.15);
+      --scrollbar-thumb-hover: rgba(0, 0, 0, 0.25);
+    }
+  }
+  
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  html, body {
+    height: 100%;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    transition: background 0.2s, color 0.2s;
+  }
+  
+  /* Custom Scrollbar Styling */
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--scrollbar-thumb-hover); }
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+  
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  
+  .top-spacer, .bottom-spacer {
+    flex: 1 1 0;
+    min-height: 0;
+    transition: flex-grow 0.3s ease;
+  }
+  
+  .messages-wrap {
+    flex: 0 1 auto;
+    overflow-y: auto;
+    min-height: 0;
+    transition: flex-grow 0.3s ease;
+  }
+  
+  .messages {
+    max-width: 48rem;
+    margin-left: max(1rem, calc((100vw - 48rem) / 2));
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding-bottom: 2rem;
+  }
+  
+  .msg {
+    max-width: 80%;
+    word-wrap: break-word;
+    animation: fadeUp 0.3s ease;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .msg-user {
+    align-self: flex-end;
+    background: var(--bg-msg-user);
+    color: var(--text-primary);
+    padding: 0.625rem 1rem;
+    border-radius: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .msg-user .msg-attachments {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  
+  .msg-assistant {
+    align-self: flex-start;
+    color: var(--text-primary);
+    padding: 0 0.25rem;
+    line-height: 1.6;
+  }
+  
+  .msg-assistant .think-block {
+    background: var(--bg-think-block);
+    border-left: 2px solid var(--border-think-block);
+    padding: 0.5rem 0.875rem;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 0.75rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+  
+  .msg-assistant .think-label {
+    font-weight: 600;
+    color: var(--text-tertiary);
+    text-transform: uppercase;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    margin-bottom: 0.25rem;
+    display: block;
+  }
+  
+  .input-section {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start; /* Left aligned composer and controls */
+    gap: 12px;
+    padding: 1rem;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    width: 100%;
+    max-width: 48rem;
+    margin-left: max(1rem, calc((100vw - 48rem) / 2)); /* Left aligned on screen */
+    background: linear-gradient(to top, var(--bg-primary) 80%, transparent);
+  }
+  
+  .upper-text {
+    font-size: clamp(1.5rem, 3vw, 1.875rem);
+    font-weight: 600;
+    text-align: center; /* Centered Text */
+    width: 100%; /* Ensure it takes full width to center properly */
+    transition: opacity 0.2s, height 0.2s, margin 0.2s, padding 0.2s;
+  }
+  .upper-text.hidden {
+    opacity: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  
+  .composer {
+    background: var(--bg-composer);
+    border-radius: 28px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    box-shadow: var(--shadow-composer);
+  }
+  
+  .attachments-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 4px 8px 4px;
+  }
+  .attachments-container:empty { padding-bottom: 0; }
+  
+  .attachment {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-attachment);
+    border-radius: 999px;
+    padding: 4px 12px 4px 4px;
+    font-size: 14px;
+    color: var(--text-primary);
+    animation: popIn 0.2s ease;
+  }
+  @keyframes popIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  
+  .attachment-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--bg-attachment-icon);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .attachment-icon svg { width: 18px; height: 18px; color: var(--text-secondary); }
+  
+  .attachment-name {
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  
+  .attachment-remove {
+    background: none;
+    border: none;
+    color: var(--text-tertiary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    padding: 0;
+    margin-left: 4px;
+  }
+  .attachment-remove:hover { color: var(--text-primary); }
+  .attachment-remove svg { width: 16px; height: 16px; }
+  
+  .composer-row {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    gap: 8px;
+  }
+  
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    flex-shrink: 0;
+  }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+  .icon-btn svg { width: 24px; height: 24px; }
+  
+  .prompt {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 24px;
+    resize: none;
+    max-height: 192px; /* 8 lines * 24px */
+    overflow-y: hidden;
+    padding: 6px 0;
+  }
+  .prompt::placeholder { color: var(--text-tertiary); }
+  
+  .submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    flex-shrink: 0;
+  }
+  .submit-btn:hover { opacity: 0.9; }
+  .submit-btn:active { transform: scale(0.95); }
+  .submit-btn:disabled {
+    background: var(--bg-btn-disabled);
+    color: var(--color-btn-disabled);
+    cursor: not-allowed;
+    opacity: 1;
+  }
+  .submit-btn svg { width: 24px; height: 24px; }
+  
+  /* Bottom Controls (Model Toggle + Think Button) */
+  .bottom-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+  }
+  
+  .think-btn, .dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: transparent;
+    border: 1px solid var(--border-color);
+    color: var(--text-secondary);
+    padding: 6px 16px;
+    height: 36px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    font-size: 14px;
+  }
+  .think-btn:hover, .dropdown-trigger:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+  .think-btn.active {
+    border-color: var(--accent);
+    background: rgba(209, 0, 64, 0.1);
+    color: var(--accent);
+  }
+  .think-btn svg, .dropdown-trigger svg { width: 20px; height: 20px; }
+  
+  /* Custom Dropdown */
+  .custom-dropdown {
+    position: relative;
+  }
+  .dropdown-trigger svg.chevron {
+    width: 16px; 
+    height: 16px; 
+    transition: transform 0.2s ease;
+  }
+  .custom-dropdown.open .dropdown-trigger svg.chevron {
+    transform: rotate(180deg);
+  }
+  
+  .dropdown-menu {
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    min-width: 320px;
+    background: var(--bg-dropdown);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: var(--shadow-dropdown);
+    padding: 6px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.2s, transform 0.2s;
+    z-index: 100;
+  }
+  .custom-dropdown.open .dropdown-menu {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  
+  .dropdown-item {
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .dropdown-item:hover { background: var(--bg-hover); }
+  .dropdown-item.disabled { cursor: not-allowed; opacity: 0.5; }
+  .dropdown-item.active { background: var(--bg-dropdown-active); }
+  
+  .dropdown-item-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .dropdown-item-desc {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    line-height: 1.4;
+  }
+  
+  .badge {
+    font-size: 10px;
+    padding: 2px 6px;
+    background: var(--bg-badge);
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-secondary);
+    font-weight: 600;
+  }
+</style>
 </head>
 <body>
 <div class="app">
@@ -55,39 +484,24 @@
         </div>
       </div>
       
-<div style="display: flex; align-items: center; gap: 10px;">
+      <button class="think-btn" id="thinkBtn">
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brain">
+          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+          <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+          <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+          <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+          <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+          <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+          <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
+        </svg>
+        <span>Think</span>
+      </button>
+    </div>
+  </div>
   
-  <!-- Think Button -->
-  <button class="think-btn" id="thinkBtn">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brain">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
-      <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
-      <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
-      <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
-      <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
-      <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
-    </svg>
-    <span>Think</span>
-  </button>
+  <div class="bottom-spacer" id="bottomSpacer"></div>
+</div>
 
-  <!-- Agent Button -->
-  <button class="agent-btn" id="agentBtn">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-robot-face">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-      <path d="M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
-      <path d="M9 7l-1 -4" />
-      <path d="M15 7l1 -4" />
-      <path d="M9 15v-3" />
-      <path d="M15 15v-3" />
-    </svg>
-    <span>Agents</span>
-  </button>
- </div>
- </div>
- <div class="bottom-spacer" id="bottomSpacer"></div>
-</div>
-</div>
 <script>
   // ---------- SVG Templates ----------
   const fileIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /></svg>`;
@@ -110,6 +524,11 @@
   const modelTrigger = document.getElementById('modelTrigger');
   const modelLabel = document.getElementById('modelLabel');
   
+ const titleCrd = ['Whats on your mind today?', 'How Should We Get Started?', 'What should we learn?','What do you want to know?','What project should we work on?'];
+ const randomIndex = Math.floor(Math.random() * titleCrd.length);
+
+ document.getElementById('upperText').textContent = titleCrd[randomIndex]
+
   let thinkActive = false;
   let isChatMode = false;
   
@@ -190,26 +609,12 @@
     submitBtn.disabled = prompt.value.trim().length === 0 && attachmentsContainer.children.length === 0;
   }
   
-       // ---------- Think Button ----------
-      thinkBtn.addEventListener("click", () => {
-        thinkActive = !thinkActive;
-        thinkBtn.classList.toggle("active", thinkActive);
-        thinkBtn.querySelector("span").textContent = thinkActive
-          ? "Thinking"
-          : "Think";
-      });
-
-      // ---------- Agent Button ----------
-      const agentBtn = document.getElementById("agentBtn");
-      let agentActive = false;
-
-      agentBtn.addEventListener("click", () => {
-        agentActive = !agentActive;
-        agentBtn.classList.toggle("active", agentActive);
-              agentBtn.querySelector("span").textContent = agentActive
-          ? "Orchestrating"
-          : "Agents";
-      });
+  // ---------- Think Button ----------
+  thinkBtn.addEventListener('click', () => {
+    thinkActive = !thinkActive;
+    thinkBtn.classList.toggle('active', thinkActive);
+    thinkBtn.querySelector('span').textContent = thinkActive ? 'Thinking' : 'Think';
+  });
   
   // ---------- Layout Mode Switch (Centers on load, snaps to bottom on send) ----------
   function setChatMode(chat) {
