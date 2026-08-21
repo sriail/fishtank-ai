@@ -109,8 +109,13 @@
   const modelDropdown = document.getElementById('modelDropdown');
   const modelTrigger = document.getElementById('modelTrigger');
   const modelLabel = document.getElementById('modelLabel');
+
+  const titleCrd = ['Whats on your mind today?', 'How Should We Get Started?', 'What should we learn?','What do you want to know?','What project should we work on?'];
+  const randomIndex = Math.floor(Math.random() * titleCrd.length);
+  document.getElementById('upperText').textContent = titleCrd[randomIndex]
   
   let thinkActive = false;
+  let agentsActive = false;
   let isChatMode = false;
   
   // ---------- Custom Dropdown Logic ----------
