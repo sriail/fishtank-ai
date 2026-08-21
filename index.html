@@ -18,8 +18,8 @@
     --border-think-block: rgba(255,255,255,0.15);
     --bg-dropdown-active: rgba(255, 255, 255, 0.05);
     --bg-badge: rgba(255,255,255,0.1);
-    --bg-btn-disabled: rgba(255,255,255,0.1);
-    --color-btn-disabled: rgba(255,255,255,0.3);
+    --bg-btn-disabled: #3a3a3a;
+    --color-btn-disabled: #7a7a7a;
     --shadow-composer: 0 2px 8px rgba(0,0,0,0.15);
     --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.4);
     
@@ -48,8 +48,8 @@
       --border-think-block: rgba(0,0,0,0.15);
       --bg-dropdown-active: rgba(0, 0, 0, 0.05);
       --bg-badge: rgba(0,0,0,0.1);
-      --bg-btn-disabled: rgba(0,0,0,0.05);
-      --color-btn-disabled: rgba(0,0,0,0.3);
+      --bg-btn-disabled: #e0e0e0;
+      --color-btn-disabled: #b0b0b0;
       --shadow-composer: 0 2px 8px rgba(0,0,0,0.05);
       --shadow-dropdown: 0 8px 24px rgba(0,0,0,0.1);
 
@@ -107,7 +107,7 @@
   
   .messages {
     max-width: 48rem;
-    margin-left: max(1rem, calc((100vw - 48rem) / 2));
+    margin: 0 auto;
     padding: 1rem;
     display: flex;
     flex-direction: column;
@@ -173,7 +173,7 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    align-items: flex-start; /* Left aligned composer and controls */
+    align-items: center;
     gap: 12px;
     padding: 1rem;
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
@@ -325,7 +325,7 @@
     background: var(--bg-btn-disabled);
     color: var(--color-btn-disabled);
     cursor: not-allowed;
-    opacity: 1;
+    opacity: 1 !important
   }
   .submit-btn svg { width: 24px; height: 24px; }
   
@@ -336,7 +336,8 @@
     width: 100%;
   }
   
-  .think-btn, .dropdown-trigger {
+  /* Added .agent-btn to share the exact same base styling */
+  .think-btn, .agent-btn, .dropdown-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -351,20 +352,22 @@
     font-family: inherit;
     font-size: 14px;
   }
-  .think-btn:hover, .dropdown-trigger:hover {
+  
+  /* Added .agent-btn to share the hover state */
+  .think-btn:hover, .agent-btn:hover, .dropdown-trigger:hover {
     background: var(--bg-hover);
     color: var(--text-primary);
   }
-  .think-btn.active {
+
+  .think-btn.active, .agent-btn.active {
     border-color: var(--accent);
     background: rgba(209, 0, 64, 0.1);
     color: var(--accent);
   }
-  .think-btn svg, .dropdown-trigger svg { width: 20px; height: 20px; }
-  
-  /* Push Think button to the right side */
-  .think-btn {
-    margin-left: auto;
+
+  .think-btn svg, .agent-btn svg, .dropdown-trigger svg { 
+    width: 20px; 
+    height: 20px; 
   }
   
   /* Custom Dropdown */
@@ -488,24 +491,39 @@
         </div>
       </div>
       
-      <button class="think-btn" id="thinkBtn">
-        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brain">
-          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-          <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
-          <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
-          <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
-          <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
-          <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
-          <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
-        </svg>
-        <span>Think</span>
-      </button>
-    </div>
-  </div>
+<div style="display: flex; align-items: center; gap: 10px;">
   
-  <div class="bottom-spacer" id="bottomSpacer"></div>
-</div>
+  <!-- Think Button -->
+  <button class="think-btn" id="thinkBtn">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-brain">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" />
+      <path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" />
+      <path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" />
+      <path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" />
+      <path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" />
+      <path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" />
+    </svg>
+    <span>Think</span>
+  </button>
 
+  <!-- Agent Button -->
+  <button class="agent-btn" id="agentBtn">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-robot-face">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M6 5h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2" />
+      <path d="M9 7l-1 -4" />
+      <path d="M15 7l1 -4" />
+      <path d="M9 15v-3" />
+      <path d="M15 15v-3" />
+    </svg>
+    <span>Agents</span>
+  </button>
+ </div>
+ </div>
+ <div class="bottom-spacer" id="bottomSpacer"></div>
+</div>
+</div>
 <script>
   // ---------- SVG Templates ----------
   const fileIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-file"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2" /></svg>`;
@@ -608,12 +626,26 @@
     submitBtn.disabled = prompt.value.trim().length === 0 && attachmentsContainer.children.length === 0;
   }
   
-  // ---------- Think Button ----------
-  thinkBtn.addEventListener('click', () => {
-    thinkActive = !thinkActive;
-    thinkBtn.classList.toggle('active', thinkActive);
-    thinkBtn.querySelector('span').textContent = thinkActive ? 'Thinking' : 'Think';
-  });
+       // ---------- Think Button ----------
+      thinkBtn.addEventListener("click", () => {
+        thinkActive = !thinkActive;
+        thinkBtn.classList.toggle("active", thinkActive);
+        thinkBtn.querySelector("span").textContent = thinkActive
+          ? "Thinking"
+          : "Think";
+      });
+
+      // ---------- Agent Button ----------
+      const agentBtn = document.getElementById("agentBtn");
+      let agentActive = false;
+
+      agentBtn.addEventListener("click", () => {
+        agentActive = !agentActive;
+        agentBtn.classList.toggle("active", agentActive);
+              agentBtn.querySelector("span").textContent = agentActive
+          ? "Orchestrating"
+          : "Agents";
+      });
   
   // ---------- Layout Mode Switch (Centers on load, snaps to bottom on send) ----------
   function setChatMode(chat) {
